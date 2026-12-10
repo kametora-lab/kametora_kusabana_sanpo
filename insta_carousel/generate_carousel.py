@@ -390,14 +390,18 @@ def render_slide_outro(filename, plants_list, out_dirs, is_reel=False):
     draw.line([(W // 2 - 60, line_y), (W // 2 + 60, line_y)], fill=(212, 182, 138), width=4)
 
     # 今回登場した植物の4:3写真サムネイル
-    thumbs_data = plants_list[:3]
+    thumbs_data = plants_list[:4]
     n_thumbs = len(thumbs_data)
-    tw, th = (310, 232) if (n_thumbs == 3 and is_reel) else (296, 222)
-    gap = 26
+    if n_thumbs == 4:
+        tw, th = (232, 174)
+        gap = 18
+    else:
+        tw, th = (310, 232) if (n_thumbs == 3 and is_reel) else (296, 222)
+        gap = 26
     start_x = (W - (tw * n_thumbs + gap * (n_thumbs - 1))) // 2
     thumb_y = (line_y + 40)
 
-    f_tcap = get_font(FONT_GOTHIC_B, 25 if is_reel else 24)
+    f_tcap = get_font(FONT_GOTHIC_B, 16 if n_thumbs == 4 else (25 if is_reel else 24))
 
     for idx, p_cfg in enumerate(thumbs_data):
         t_img = p_cfg["main_img"]
