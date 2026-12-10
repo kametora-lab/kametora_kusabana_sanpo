@@ -9706,7 +9706,7 @@
     "id": "0303",
     "slug": "0303",
     "title": "スズメノトウガラシ",
-    "description": "スズメノトウガラシの観察記録。奄美大島で撮影。",
+    "description": "スズメノトウガラシの観察記録。奄美大島で撮影。\nhttps://kametora-lab.github.io/kametora_kusabana_sanpo/plants/0304/\nhttps://kametora-lab.github.io/kametora_kusabana_sanpo/plants/0338/\nhttps://kametora-lab.github.io/kametora_kusabana_sanpo/plants/0349/",
     "images": [
       {
         "src": "/kametora_kusabana_sanpo/images/0303_00.jpg",
@@ -9727,26 +9727,38 @@
     "id": "0304",
     "slug": "0304",
     "title": "スズメノトウガラシモドキ",
-    "description": "スズメノトウガラシモドキの観察記録。奄美大島で撮影。",
+    "description": "奄美大島の湿った道端や田のあぜで出会える小さな野草「スズメノトウガラシモドキ」の観察記録。淡紫色の可憐な唇形花と、縁に鋭い鋸歯が並ぶ特徴的な葉、スズメノトウガラシやウリクサとの見分け方を詳しく解説します。\n\n 別名は「ニセスズメノトウガラシ」。熱帯・亜熱帯アジアからオーストラリア北部にかけて広く分布し、日本では奄美群島や沖縄などの南西諸島に見られる南方系の一年草。本土に多いスズメノトウガラシの仲間によく似ているが、葉の縁に非常に鋭く尖った細かい鋸歯が並ぶ点で見分けられる。果実がトウガラシのように細長いことから名付けられた「スズメノトウガラシ」に似て非なるものという意味で和名が付けられた。）\n\n形態的特徴:\n花: 茎の頂部付近に総状花序を出し、淡紅紫色〜淡紫色の小さな唇形花（花冠長約7mm、幅数ミリ〜1cm程度）を咲かせる。上唇は浅く2裂し、下唇は3裂してやや広がる。虫媒花であり、日中に開花して小さなハナアブやハチ類などが訪花する。\n蕾・総苞: 総苞はなく、萼は基部近くまで5深裂し、裂片は線状披針形で先端が細く尖る。花後には萼が宿存し、その中から長さ8〜15mmほどの細長い円柱形の蒴果（さくか）が突き出す（宿存する萼の約3倍の長さ）。熟すと縦に裂けて微細な種子を散布する。\n葉: 対生し、長さ1〜5cmほどの長楕円形〜狭卵状長楕円形。葉柄はほとんどなく基部はやや茎を抱くようにつく。最大の識別ポイントとして、葉の縁に極めて鋭く尖った細かい鋸歯（きょし）が密に並び、全体的にギザギザとトゲのある印象を与える。種小名の ciliata（縁毛状の突起がある意）もこの葉縁の特徴に由来する。\n茎: 基部からよく分枝して斜上する。下方の枝は地面を這うように匍匐（ほふく）し、節から根を下ろしてマット状に広がることがある。\n分布域 / 生育環境: 国内では南西諸島（奄美群島、沖縄群島、八重山群島など）、国外では台湾、中国南部、東南アジア、インド、ヒマラヤ、オーストラリア北部などの熱帯・亜熱帯地域に広く分布する。田のあぜや湿地周辺、湿り気のある草地や道端を好む。\n花期: 主に7月〜12月頃（温暖な奄美・沖縄地域では夏から秋・初冬にかけて長く開花が見られる）\n\n利用法: 食用や薬草としての積極的な利用記録は乏しいが、田畑のあぜや湿地に群生して土壌を覆う身近な野草であり、小さな唇形花は小型昆虫の蜜源・花粉源として地域の生態系を支えている。\nhttps://kametora-lab.github.io/kametora_kusabana_sanpo/plants/0303/\nhttps://kametora-lab.github.io/kametora_kusabana_sanpo/plants/0338/\nhttps://kametora-lab.github.io/kametora_kusabana_sanpo/plants/0349/",
     "images": [
       {
         "src": "/kametora_kusabana_sanpo/images/0304_00.jpg",
         "memo": "",
-        "alt": "スズメノトウガラシモドキ"
+        "alt": "スズメノトウガラシモドキ 淡紅紫色の小さな唇形花と細長い蒴果のアップ"
       },
       {
         "src": "/kametora_kusabana_sanpo/images/0304_01.jpg",
         "memo": "",
-        "alt": "スズメノトウガラシモドキ"
+        "alt": "スズメノトウガラシモドキ 淡紅紫色の小さな唇形花と細長い蒴果のアップ"
+      },
+      {
+        "src": "/kametora_kusabana_sanpo/images/0304_02.jpg",
+        "memo": "2026年11月初旬 奄美自然観察の森",
+        "alt": "スズメノトウガラシモドキ 淡紅紫色の小さな唇形花と細長い蒴果のアップ"
+      },
+      {
+        "src": "/kametora_kusabana_sanpo/images/0304_03.jpg",
+        "memo": "2026年11月初旬 奄美自然観察の森",
+        "alt": "スズメノトウガラシモドキ 淡紅紫色の小さな唇形花と細長い蒴果のアップ"
       }
     ],
     "colors": [
       "purple"
     ],
-    "months": [],
+    "months": [
+      "11月"
+    ],
     "meta": {
-      "scientificName": "",
-      "family": ""
+      "scientificName": "Bonnaya ciliata (Colsm.) Spreng.（シノニム: Lindernia ciliata (Colsm.) Pennell）",
+      "family": "シソ目 アゼナ科（旧分類：ゴマノハグサ科） スズメノトウガラシ属（アゼトウガラシ属）"
     }
   },
   {
@@ -10706,7 +10718,7 @@
     "id": "0338",
     "slug": "0338",
     "title": "ツルウリクサ",
-    "description": "ツルウリクサの観察記録。奄美大島で撮影。\n\nhttps://kametora-lab.github.io/kametora_kusabana_sanpo/plants/0340/",
+    "description": "ツルウリクサの観察記録。奄美大島で撮影。\n\nhttps://kametora-lab.github.io/kametora_kusabana_sanpo/plants/0340/\nhttps://kametora-lab.github.io/kametora_kusabana_sanpo/plants/0303/\nhttps://kametora-lab.github.io/kametora_kusabana_sanpo/plants/0304/",
     "images": [
       {
         "src": "/kametora_kusabana_sanpo/images/0338_00.jpg",
