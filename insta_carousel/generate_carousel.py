@@ -390,35 +390,65 @@ def render_slide_outro(filename, plants_list, out_dirs, is_reel=False):
     draw.line([(W // 2 - 60, line_y), (W // 2 + 60, line_y)], fill=(212, 182, 138), width=4)
 
     # 今回登場した植物の4:3写真サムネイル
-    thumbs_data = plants_list[:4]
+    thumbs_data = plants_list[:6] if is_reel else plants_list[:5]
     n_thumbs = len(thumbs_data)
-    if n_thumbs == 4:
-        tw, th = (232, 174)
-        gap = 18
+    is_two_row_reel = is_reel and n_thumbs >= 5
+
+    if is_two_row_reel:
+        tw, th = (256, 192)
+        gap_x = 34
+        f_tcap = get_font(FONT_GOTHIC_B, 21)
+        rows = [thumbs_data[:3], thumbs_data[3:]]
+        row_ys = [line_y + 30, line_y + 277]
+        idx_offset = 0
+        for r_items, ty in zip(rows, row_ys):
+            rn = len(r_items)
+            r_start_x = (W - (tw * rn + gap_x * (rn - 1))) // 2
+            for j, p_cfg in enumerate(r_items):
+                idx = idx_offset + j
+                t_img = p_cfg["main_img"]
+                c_num = CIRCLED_NUMS[idx] if idx < len(CIRCLED_NUMS) else f"{idx+1}."
+                t_name = f"{c_num} {p_cfg['name']}"
+                tx = r_start_x + j * (tw + gap_x)
+                draw.rounded_rectangle([tx - 5, ty - 5, tx + tw + 5, ty + th + 5], radius=6, fill=(255, 255, 255, 255))
+                p = Image.open(resolve_img_path(t_img)).convert("RGB")
+                p = crop_to_aspect(p, tw, th)
+                img.paste(p, (tx, ty))
+                draw = ImageDraw.Draw(img)
+                nw = draw.textbbox((0, 0), t_name, font=f_tcap)[2]
+                draw.text((tx + (tw - nw) // 2, ty + th + 12), t_name, font=f_tcap, fill=(235, 242, 235))
+            idx_offset += rn
     else:
-        tw, th = (310, 232) if (n_thumbs == 3 and is_reel) else (296, 222)
-        gap = 26
-    start_x = (W - (tw * n_thumbs + gap * (n_thumbs - 1))) // 2
-    thumb_y = (line_y + 40)
+        if n_thumbs >= 5:
+            tw, th = (184, 138)
+            gap = 14
+        elif n_thumbs == 4:
+            tw, th = (232, 174)
+            gap = 18
+        else:
+            tw, th = (310, 232) if (n_thumbs == 3 and is_reel) else (296, 222)
+            gap = 26
+        start_x = (W - (tw * n_thumbs + gap * (n_thumbs - 1))) // 2
+        thumb_y = (line_y + 40)
 
-    f_tcap = get_font(FONT_GOTHIC_B, 16 if n_thumbs == 4 else (25 if is_reel else 24))
+        f_tcap = get_font(FONT_GOTHIC_B, 14 if n_thumbs >= 5 else (16 if n_thumbs == 4 else (25 if is_reel else 24)))
 
-    for idx, p_cfg in enumerate(thumbs_data):
-        t_img = p_cfg["main_img"]
-        c_num = CIRCLED_NUMS[idx] if idx < len(CIRCLED_NUMS) else f"{idx+1}."
-        t_name = f"{c_num} {p_cfg['name']}"
-        tx = start_x + idx * (tw + gap)
-        ty = thumb_y
-        draw.rounded_rectangle([tx - 5, ty - 5, tx + tw + 5, ty + th + 5], radius=6, fill=(255, 255, 255, 255))
-        p = Image.open(resolve_img_path(t_img)).convert("RGB")
-        p = crop_to_aspect(p, tw, th)
-        img.paste(p, (tx, ty))
-        draw = ImageDraw.Draw(img)
-        nw = draw.textbbox((0, 0), t_name, font=f_tcap)[2]
-        draw.text((tx + (tw - nw) // 2, ty + th + 16), t_name, font=f_tcap, fill=(235, 242, 235))
+        for idx, p_cfg in enumerate(thumbs_data):
+            t_img = p_cfg["main_img"]
+            c_num = CIRCLED_NUMS[idx] if idx < len(CIRCLED_NUMS) else f"{idx+1}."
+            t_name = f"{c_num} {p_cfg['name']}"
+            tx = start_x + idx * (tw + gap)
+            ty = thumb_y
+            draw.rounded_rectangle([tx - 5, ty - 5, tx + tw + 5, ty + th + 5], radius=6, fill=(255, 255, 255, 255))
+            p = Image.open(resolve_img_path(t_img)).convert("RGB")
+            p = crop_to_aspect(p, tw, th)
+            img.paste(p, (tx, ty))
+            draw = ImageDraw.Draw(img)
+            nw = draw.textbbox((0, 0), t_name, font=f_tcap)[2]
+            draw.text((tx + (tw - nw) // 2, ty + th + 16), t_name, font=f_tcap, fill=(235, 242, 235))
 
     # サイト紹介カード
-    guide_y = 660 if is_reel else 520
+    guide_y = 795 if is_two_row_reel else (660 if is_reel else 520)
     f_guide = get_font(FONT_GOTHIC_B, 34 if is_reel else 32)
     g_txt = "▼ プロフィールのリンクからすぐ開けます ▼"
     gw = draw.textbbox((0, 0), g_txt, font=f_guide)[2]
@@ -428,8 +458,10 @@ def render_slide_outro(filename, plants_list, out_dirs, is_reel=False):
     f_site = get_font(FONT_MINCHO_B, 50 if is_reel else 46)
     f_desc = get_font(FONT_GOTHIC_M, 30 if is_reel else 28)
 
-    card1_y = 740 if is_reel else (guide_y + 70)
-    card_h = 330 if is_reel else 270
+    card1_y = 858 if is_two_row_reel else (740 if is_reel else (guide_y + 70))
+    card_h = 306 if is_two_row_reel else (330 if is_reel else 270)
+    desc1_offset = 174 if is_two_row_reel else 185
+    desc2_offset = 222 if is_two_row_reel else 235
 
     # カード1：草花デジタル図鑑
     draw.rounded_rectangle([60, card1_y, 1020, card1_y + card_h], radius=14, fill=(247, 244, 237, 255))
@@ -437,24 +469,24 @@ def render_slide_outro(filename, plants_list, out_dirs, is_reel=False):
     draw.rounded_rectangle([104, card1_y + 26, 440, card1_y + 78], radius=6, fill=(46, 92, 62, 255))
     draw.text((124, card1_y + 36), "① 草花デジタル図鑑", font=f_label, fill=(255, 255, 255))
 
-    draw.text((104, card1_y + 98), "『 奄美の草花さんぽ帖 』", font=f_site, fill=(24, 42, 30))
-    draw.text((108, card1_y + 185), "300種以上の草花を「花の色」や「咲く季節」から", font=f_desc, fill=(60, 72, 62))
-    draw.text((108, card1_y + 235), "パッと探せるオンライン写真図鑑です。", font=f_desc, fill=(60, 72, 62))
+    draw.text((104, card1_y + 96), "『 奄美の草花さんぽ帖 』", font=f_site, fill=(24, 42, 30))
+    draw.text((108, card1_y + desc1_offset), "300種以上の草花を「花の色」や「咲く季節」から", font=f_desc, fill=(60, 72, 62))
+    draw.text((108, card1_y + desc2_offset), "パッと探せるオンライン写真図鑑です。", font=f_desc, fill=(60, 72, 62))
 
     # カード2：奄美のさんぽブログ
-    card2_y = 1110 if is_reel else (card1_y + card_h + 30)
+    card2_y = 1190 if is_two_row_reel else (1110 if is_reel else (card1_y + card_h + 30))
     draw.rounded_rectangle([60, card2_y, 1020, card2_y + card_h], radius=14, fill=(247, 244, 237, 255))
     draw.rounded_rectangle([60, card2_y, 80, card2_y + card_h], radius=6, fill=(166, 78, 46, 255))
     draw.rounded_rectangle([104, card2_y + 26, 440, card2_y + 78], radius=6, fill=(166, 78, 46, 255))
     draw.text((124, card2_y + 36), "② 奄美のさんぽブログ", font=f_label, fill=(255, 255, 255))
 
-    draw.text((104, card2_y + 98), "『 奄美☆かめとらの奄美生活 』", font=f_site, fill=(48, 30, 22))
-    draw.text((108, card2_y + 185), "毎日の何気ない散歩道で見つけた草花の記録や、", font=f_desc, fill=(60, 72, 62))
-    draw.text((108, card2_y + 235), "島の季節の空気感を綴っています。", font=f_desc, fill=(60, 72, 62))
+    draw.text((104, card2_y + 96), "『 奄美☆かめとらの奄美生活 』", font=f_site, fill=(48, 30, 22))
+    draw.text((108, card2_y + desc1_offset), "毎日の何気ない散歩道で見つけた草花の記録や、", font=f_desc, fill=(60, 72, 62))
+    draw.text((108, card2_y + desc2_offset), "島の季節の空気感を綴っています。", font=f_desc, fill=(60, 72, 62))
 
     # 最下部：保存＆フォロー促進ボタン
-    btn_y = 1490 if is_reel else 1196
-    btn_h = 190 if is_reel else 92
+    btn_y = 1530 if is_two_row_reel else (1490 if is_reel else 1196)
+    btn_h = 184 if is_two_row_reel else (190 if is_reel else 92)
     draw.rounded_rectangle([60, btn_y, 1020, btn_y + btn_h], radius=14, fill=(212, 182, 138, 255))
 
     if is_reel:
