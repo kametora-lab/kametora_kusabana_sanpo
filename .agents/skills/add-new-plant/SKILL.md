@@ -1,48 +1,54 @@
 ---
 name: add-new-plant
-description: C:\Gravity\amamikusabana_2\kusabana_touroku フォルダのMarkdownファイルと画像ファイルから、新規の草花データを JSON (plants.json) に登録したり、既存の草花に画像を追加したりするローカルスキルニダ。
+description: C:\Gravity\KUSABANA_SEIRI\motomemo_md のMarkdownファイル（および必要に応じて画像ファイル）から、新規の草花データを src/data/plants.json に直接登録したり、既存の仮登録草花データを更新・画像追加したりするローカルスキルニダ。
 ---
 
-# 新規草花登録・画像追加スキル (add-new-plant)
+# 新規草花登録・既存データ更新スキル (add-new-plant)
 
-ユーザーが「草花登録して」や「〇〇を登録して」などと発言した場合、以下の手順に沿って手続きを進めるニダ。このスキルは必ず**日本語**で、かつ語尾に「**ニダ**」をつけて対応するニダ。
+ユーザーが「草花登録して」「〇〇をJSON登録して」「〇〇を登録して」などと依頼した場合、外部スクリプトは使わず、AIエージェントがこのスキルの手順に従って直接 `plants.json` を編集・登録するニダ。
+回答は必ず**日本語**で、語尾に「**ニダ**」をつけて対応するニダ。
 
-## 手順1: 草花名の確認
-追加したい草花の名前（和名。例: 「アダン」）を確認するニダ。
-もし既にユーザーの発言に「〇〇を登録して」と書かれている場合は、その名前を使用するニダ。そうでない場合は、ユーザーに「どの草花を登録するニダ？」と尋ねるニダ。
+---
 
-## 手順2: フォルダへのファイルの配置と自動判別
-「kusabana_touroku」フォルダにMarkdownファイルや画像ファイルを配置するニダ。
-* **自動判別機能**: 
-  - ファイル名が「新規 テキスト ドキュメント.md」や「2026xxxx.jpg」など、草花名を含まない名前であっても、フォルダ内の「唯一のmd」や「すべての画像」をスクリプトが自動検知してリネーム登録するニダ！そのため、事前リネームは原則不要ニダ。
+## 参照パス（現行仕様）
+- **プロジェクトルート**: `c:\Gravity\amamikusabana_2_new`
+- **メインDB**: `c:\Gravity\amamikusabana_2_new\src\data\plants.json`
+- **色定義**: `c:\Gravity\amamikusabana_2_new\src\data\colors.json`（使用可能な値: `"red"`, `"yellow"`, `"purple"`, `"green"`, `"white"`, `"other"`）
+- **画像格納先**: `c:\Gravity\amamikusabana_2_new\public\images\`（命名規則: `{4桁ID}_{2桁連番}.jpg`、JSON内の `src` は `"/kametora_kusabana_sanpo/images/{4桁ID}_{2桁連番}.jpg"`）
+- **図鑑Markdown格納先**: `C:\Gravity\KUSABANA_SEIRI\motomemo_md\{草花名}.md`
+- **Webエディタ同期先**: `C:\Gravity\KUSABANA_SEIRI\JSON_EDIT\plants.json`（存在する場合、更新後に必ず同期コピーする）
 
-## 手順3: 登録の実行（2つの方法）
+---
 
-ユーザー自身が登録する場合は **方法A**、AIエージェントが代行する場合は **方法B** を推奨するニダ。
+## 登録手順
 
-### 方法A: JSON編集画面（Web UI）からワンクリックで登録
-1. JSON編集サーバーが起動していることを確認し、ブラウザで [http://localhost:8000/index.html](http://localhost:8000/index.html) を開くニダ。
-2. ナビゲーションバーの **「草花登録ニダ」** ボタンをクリックするニダ。
-3. ポップアップに入力欄が出るので、登録したい草花名（和名）を入力して「登録を実行するニダ」をクリックするニダ。
-4. スクリプトが裏で自動実行され、plants.jsonの更新と画面への即時反映が完了するニダ！
+### 手順1: 対象草花と既存登録状況の確認
+1. ユーザー指定の草花名（和名）を確認するニダ。
+2. `C:\Gravity\KUSABANA_SEIRI\motomemo_md\{草花名}.md` を読み込むニダ（未作成の場合は先に `identify-plant` スキルの標準フォーマットで作成するかユーザーに確認するニダ）。
+3. `src/data/plants.json` 内に同名の `title` が既に存在するか検索するニダ：
+   - **未登録の場合**: 最大 `id`（4桁ゼロ埋め数値）+ 1 を新規採番するニダ（`slug` も `id` と同じ4桁文字列にする）。
+   - **仮登録済みの場合**: ユーザーの指示に従い、既存エントリの更新またはスキップを判断するニダ。
 
-### 方法B: コマンドラインでの直接実行（AIエージェント代行用）
-草花名（和名）が特定できたら、`run_command` を使用して自動登録スクリプトを直接実行するニダ。
-```bash
-node .agents/skills/add-new-plant/scripts/register_plant.cjs "草花名"
-```
-（Cwd は `C:\Gravity\amamikusabana_2` とするニダ）
+### 手順2: バックアップの作成
+編集前に必ず `src/data/plants.json` を `src/data/plants_YYYYMMDDHHmmss.json` としてバックアップコピーするニダ。
 
-## 手順4: 実行結果とエラー処理
+### 手順3: MarkdownからJSONフィールドへの変換ルール
+詳細ページ（`src/pages/plants/[slug].astro`）の `description` は `<p class="whitespace-pre-wrap">` による**プレーンテキスト描画**であるため、Markdown記法（`**強調**`、`*斜体*`、`# 見出し` など）はすべて除去して格納するニダ。
 
-- **成功した場合**:
-  - バックアップが作成され、JSONが正常に更新されたことを伝えるニダ。
-  - リネームされた Markdown ファイルが `C:\Gravity\KUSABANA_SEIRI\motomemo_md` フォルダへ移動されるニダ。
-  - もし移動先に同名の Markdown ファイルが既に存在する場合、移動は行われず「`mdがすでにあったのでmotomemo_mdには追加できませんニダ`」という警告が出るニダ。
-- **一部の画像が移動先に重複していた場合**:
-  - スクリプトから「`id_nn.jpg`は既存しています。調べてから自分でimagesフォルダに移動してくださいニダ。」という旨の警告が出力されるニダ。その警告文をそのままユーザーに表示して注意を促すニダ。
-- **エラーが発生した場合**:
-  - スクリプトが出力したエラー（例：「その草花mdは既にあるので新規登録できません」「〇〇を含むMarkdownファイルが見つかりません」など）をそのままユーザーに伝え、処理を中断するニダ。
+- **`meta.scientificName`**: Markdownの `学名:` から `*`（イタリック記号）を除いた文字列（例: `"Litsea japonica (Thunb.) Juss."`）。
+- **`meta.family`**: Markdownの `分類・科名:` の文字列（例: `"クスノキ目 クスノキ科 ハマビワ属"`）。
+- **`colors`**: 花色等に対応する `colors.json` のID配列（例: `["yellow", "white"]`）。
+- **`months`**: 撮影・観察月が確定している場合のみ `"10月"` 形式で格納し、画像未登録時は空配列 `[]` とするニダ。
+- **`images`**:
+  - 画像ファイルが指定されている場合は `public/images/{id}_{連番2桁}.jpg` に配置し、`{ "src": "/kametora_kusabana_sanpo/images/{id}_{連番2桁}.jpg", "memo": "", "alt": "{ALTテキスト}" }` を追加するニダ。
+  - 画像がない場合は空配列 `[]` とするニダ（一覧・詳細ともに `NO IMAGE` フォールバック表示に対応済み）。
+- **`description` の構成（プレーンテキスト、段落間は `\n\n`）**:
+  1. メタディスクリプションの段落
+  2. 基本情報の概要文（`（※その他基本情報: ...）` の外枠の括弧・注記ラベルを外した自然な文章。`title` や `meta` と重複する `和名:` `学名:` `分類・科名:` 行は入れない）
+  3. `生育型 / 草丈: ...`
+  4. `形態的特徴:\n花: ...\n蕾・総苞: ...\n葉: ...\n茎: ...\n分布域 / 生育環境: ...\n花期: ...`
+  5. `奄美特有情報:\n方言: ...\n利用法: ...\nレッドデータ等: ...`
 
-JSON編集画面をあらかじめ起動しておけば、サーバーの再起動などをしなくても画面に即時反映されるニダ！もし起動していない場合は `C:\Gravity\KUSABANA_SEIRI\JSON_EDIT\run_server.bat` を起動して画面を開くニダ！
-
+### 手順4: JSONの検証とWebエディタ同期
+1. `JSON.parse` で構文エラーがないこと、対象ID・件数が正しいことを検証するニダ。
+2. `C:\Gravity\KUSABANA_SEIRI\JSON_EDIT\plants.json` が存在する場合は、更新後の `src/data/plants.json` を上書きコピーして同期するニダ。
